@@ -164,6 +164,10 @@ static void xdg_surface_configure(void *data, struct xdg_surface *xdg_surface, u
 	int fd = allocate_shm_file(SHM_POOL_SIZE);
 	if (fd < 0) return;
 	app->shm_data = mmap(NULL, SHM_POOL_SIZE, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+	if (app->shm_data == MAP_FAILED) {
+		close(fd);
+		return;
+	}
 	struct wl_shm_pool *pool = wl_shm_create_pool(app->wl_shm, fd, SHM_POOL_SIZE);
 
 	for (unsigned int i = 0; i < NUM_OF_BUFFERS; i++) {
@@ -244,8 +248,7 @@ static const struct wl_registry_listener registry_listener = {
 
 // ------------- INITIALIZING Wayland ----------
 bool init_wayland(struct app_state *app) {
-
-    app->wl_display = wl_display_connect(NULL);
+    app->wl_display = wl_display_connect(NULL); // It will chose the default socket which it is "wayland-0". As a result, set "wayland-0" rather than NULL will give the same result.
 	if (!app->wl_display) return false;
 
 	app->wl_registry = wl_display_get_registry(app->wl_display);

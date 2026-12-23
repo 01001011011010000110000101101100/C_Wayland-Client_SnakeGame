@@ -4,6 +4,7 @@
 #include <linux/input-event-codes.h>
 #include <wayland-client.h>
 #include "game_types.h"
+#include "render.h"
 
 static void input_queue_handler(struct app_state *app, Direction new_dir) {
 	Direction last_pendin = (app->queue_len > 0) ? app->input_queue[app->queue_len - 1] : app->last_dir;	
@@ -66,6 +67,10 @@ static void kbd_key(void *data, struct wl_keyboard *kb, uint32_t serial, uint32_
 			app->game_started = false;
 			app->game_pause = true;
 			app->refresh = true;
+		}
+		else if (key == KEY_M) {
+			if (app->game_mode == CLASSIC) app->game_mode = TOROIDAL;				
+			else app->game_mode = CLASSIC;
 		}
 	}
 }

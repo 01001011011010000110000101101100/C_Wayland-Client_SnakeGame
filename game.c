@@ -103,13 +103,31 @@ void update_game(struct app_state *app)
 		case DIR_RIGHT: app->snake[0].x++; break;
 	}
 	app->last_dir = app->dir;
+
 	// Collision with map boundaries
-	if (app->snake[0].x < 0 || app->snake[0].x >= GRID_SIZE ||
-		app->snake[0].y < GRID_OFFSET_Y || app->snake[0].y >= GRID_SIZE + GRID_OFFSET_Y)
-	{
-		trigger_game_over(app);
-		return;
+	if (app->game_mode == CLASSIC) {
+		if (app->snake[0].x < 0 || app->snake[0].x >= GRID_SIZE ||
+			app->snake[0].y < GRID_OFFSET_Y || app->snake[0].y >= GRID_SIZE + GRID_OFFSET_Y)
+		{
+			trigger_game_over(app);
+			return;
+		}
 	}
+	else if (app->game_mode == TOROIDAL) {
+		if (app->snake[0].x < 0) app->snake[0].x = GRID_SIZE - 1;
+		/*
+		The drawing start from the left-up vertex;
+		as a result, when the snak's head start from the GRID_SIZE that means the snake will be drawed out of boundes.
+		However, the drawing function does not draw out of bounds so no Undefined Behavior will happen.
+		On the other hand, the snake will take more littel longer to appear in the board
+		-because it is started at one more extra block-
+		so reduce 1 from the index will cancel this effect.
+		*/
+		else if (app->snake[0].x >= GRID_SIZE) app->snake[0].x = 0;
+		else if (app->snake[0].y < GRID_OFFSET_Y) app->snake[0].y = GRID_SIZE + GRID_OFFSET_Y - 1; // the same
+		else if (app->snake[0].y >= GRID_SIZE + GRID_OFFSET_Y) app->snake[0].y = GRID_OFFSET_Y;
+	}
+	
 	// Ate itself
 	for (unsigned int i = 1; i < app->snake_len; i++) {
 		if (app->snake[0].x == app->snake[i].x &&

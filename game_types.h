@@ -4,10 +4,13 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <time.h>
-// Application
+/* Application */
+// Application Title
 #define TITLE 			"Snake Game"
-// Messages
+/* Messages */
+// The Message that appears when the program is launched
 #define START_MESSAGE	"Start Moving.."
+// The message that appears when the player loses
 #define END_MESSAGE		"Game Over"
 #define SCORE_TEXT		"Score: "
 #define HTH_SCORE_TEXT	"High Score: "
@@ -49,26 +52,31 @@
 
 
 // Diraction Operators
-typedef enum {
+typedef enum Direction{
 	DIR_UP,
 	DIR_DOWN,
 	DIR_LEFT,
 	DIR_RIGHT
 } Direction;
 
-typedef enum {
+typedef enum Mode{
+	TOROIDAL,
+	CLASSIC
+} Mode;
+
+typedef enum Shape{
 	SNAKE_SHAPE,
 	WORM_SHAPE,
 	SQUARE_SHAPE,
 } Shape;
 
-typedef struct {
+typedef struct Point{
     int x, y;
 } Point;
 
-typedef struct {
+typedef struct message{
 	uint32_t *msg_buf;
-	const unsigned char *string;
+	const uint8_t *string;
 	unsigned int length;
 	unsigned int pix_wid;
 	unsigned int pix_hig;
@@ -77,7 +85,9 @@ typedef struct {
 // Client Structures 
 struct app_state {
 // Wayland
-	struct wl_display 		*wl_display;
+
+	// A connection with "wayland-0" socket
+	struct wl_display 		*wl_display; 
 	struct wl_registry		*wl_registry;
 	struct wl_shm 			*wl_shm;
 	struct wl_compositor	*wl_compositor;
@@ -106,11 +116,12 @@ struct app_state {
     unsigned int current_buffer_idx; // 0 or 1
 	uint32_t *shm_data;
 // Game :
+	Mode game_mode;
 	// snake & food
 	Shape snake_shape;
     Point snake[MAX_SNAKE];
     unsigned int snake_len;
-    Point 	food;
+    Point food;
 	// diraction
 	Direction input_queue[2];
 	Direction last_dir;

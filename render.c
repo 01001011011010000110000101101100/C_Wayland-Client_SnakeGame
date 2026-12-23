@@ -82,41 +82,36 @@ static void draw_sprite(uint32_t *pixels, unsigned int x, unsigned int y, unsign
 	}
 }
 
-void draw_message(message *message, const signed int displacement_x, const signed int displacement_y, const unsigned int scale) {
+void draw_message(message *message, const int displacement_x, const int displacement_y, const unsigned scale) {
         /*Less than*/                                                           /*More than*/
     if (displacement_x < -(WIDTH / 2) || displacement_y < -(HEIGHT / 2) || displacement_x > (WIDTH / 2) || displacement_y > (HEIGHT / 2)) 
     {
-        fprintf(stderr ,"The Displacement is out of range: `displacement_x`=%i, `displacement_y`=%i. From `draw_message` function", displacement_x, displacement_y);
+        fprintf(stderr ,"The Displacement is out of range: `displacement_x`=%d, `displacement_y`=%d. From `draw_message` function", displacement_x, displacement_y);
         return;
     }
 
-    unsigned int scaled_char_width = FONT_BASE_SIZE * scale;
-    unsigned int scaled_char_height = FONT_BASE_SIZE * scale;
+    unsigned scaled_char_width = FONT_BASE_SIZE * scale;
+    unsigned scaled_char_height = FONT_BASE_SIZE * scale;
     message->pix_wid = message->length * scaled_char_width;
     message->pix_hig = scaled_char_height;
 
-    unsigned int start_x = ((WIDTH - message->pix_wid) / 2) + displacement_x;
-    unsigned int start_y = ((HEIGHT - message->pix_hig) / 2) + displacement_y;
+    unsigned start_x = ((WIDTH - message->pix_wid) / 2) + displacement_x;
+    unsigned start_y = ((HEIGHT - message->pix_hig) / 2) + displacement_y;
 
-    for (unsigned int y = start_y; y < start_y + scaled_char_height; y++) {
-        if (y < HEIGHT && start_x < WIDTH)
-            memset(&message->msg_buf[y * WIDTH + start_x], 0x00000000, message->pix_wid * sizeof(uint32_t));
-    }
-    
-    for (unsigned int letter = 0; letter < message->length; letter++) {
-        unsigned char c = message->string[letter];
-        unsigned int char_offset_x = start_x + (letter * scaled_char_width);
+    for (unsigned letter = 0; letter < message->length; letter++) {
+        uint8_t c = message->string[letter];
+        unsigned char_offset_x = start_x + (letter * scaled_char_width);
 
-        for (unsigned int byte_index = 0; byte_index < FONT_BASE_SIZE; byte_index++) {
+        for (unsigned byte_index = 0; byte_index < FONT_BASE_SIZE; byte_index++) {
             uint8_t byte_value = FONT[c][byte_index];
 
             for (int bit_index = 0; bit_index < 8; bit_index++) {
                 if (byte_value & (1 << (7 - bit_index))) {
-                    for (unsigned int sy = 0; sy < scale; sy++) {
-                        for (unsigned int sx = 0; sx < scale; sx++) {
+                    for (unsigned sy = 0; sy < scale; sy++) {
+                        for (unsigned sx = 0; sx < scale; sx++) {
 
-                            unsigned int px = char_offset_x + (scale * bit_index) + sx;
-                            unsigned int py = start_y + (byte_index * scale) + sy;
+                            uint32_t px = char_offset_x + (scale * bit_index) + sx;
+                            uint32_t py = start_y + (byte_index * scale) + sy;
 
                             if (px < WIDTH && py < HEIGHT)
                                 message->msg_buf[py * WIDTH + px] = 0xFFFFFFFF;
@@ -179,26 +174,25 @@ void draw_score(const unsigned int score, uint32_t *pixel_buf, const signed int 
     }
 }
 
-void overlay_message_ultimate(uint32_t *dest, const uint32_t *src, const unsigned int text_w, const unsigned int text_h, const signed int displacement_x, const signed int displacement_y) {
+void overlay_message_ultimate(uint32_t *dest, const uint32_t *src, const unsigned text_w, const unsigned text_h, const int displacement_x, const int displacement_y) {
         /*Less than*/                                                           /*More than*/
     if (displacement_x < -(WIDTH / 2) || displacement_y < -(HEIGHT / 2) || displacement_x > (WIDTH / 2) || displacement_y > (HEIGHT / 2)) 
     {
-        fprintf(stderr ,"The Displacement is out of range: `displacement_x`=%i, `displacement_y`=%i. From: `overlay_message_ultimate` function", displacement_x, displacement_y);
+        fprintf(stderr ,"The Displacement is out of range: `displacement_x`=%d, `displacement_y`=%d. From: `overlay_message_ultimate` function", displacement_x, displacement_y);
         return;
     }
 
-    unsigned int start_x = ((WIDTH - text_w) / 2) + displacement_x;
-    unsigned int start_y = ((HEIGHT - text_h) / 2) + displacement_y;
+    unsigned start_x = ((WIDTH - text_w) / 2) + displacement_x;
+    unsigned start_y = ((HEIGHT - text_h) / 2) + displacement_y;
 
-    for (unsigned int y = 0; y < text_h; y++){
-        unsigned int raw_offset = (start_y + y) * WIDTH + start_x;
-        unsigned int src_offset = (start_y + y) * WIDTH + start_x;
-        for (unsigned int x = 0; x < text_w; x++) {
-            uint32_t p_src = src[src_offset + x];
-            uint32_t p_dst = dest[raw_offset + x];
+    for (unsigned y = 0; y < text_h; y++) {
+        unsigned offset = (start_y + y) * WIDTH + start_x; // for both dest and src
+        for (unsigned x = 0; x < text_w; x++) {
+            uint32_t p_src = src[offset + x];
+            uint32_t p_dst = dest[offset + x];
 
             uint32_t mask = (p_src!=0) ? 0xFFFFFFFF : 0x00000000;
-            dest[raw_offset + x] = (p_dst & ~mask) | (p_src & mask);
+            dest[offset + x] = (p_dst & ~mask) | (p_src & mask);
         }
     }
 }
