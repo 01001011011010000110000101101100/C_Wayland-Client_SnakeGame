@@ -69,7 +69,7 @@ static void kbd_key(void *data, struct wl_keyboard *kb, uint32_t serial, uint32_
 			app->game_pause = true;
 			app->refresh = true;
 		}
-		else if (key == KEY_M && !app->game_started) {
+		else if (key == KEY_M && !app->game_started && !app->game_pause) {
 			if (app->game_mode == CLASSIC) app->game_mode = TOROIDAL;				
 			else app->game_mode = CLASSIC;
 			app->refresh = true;

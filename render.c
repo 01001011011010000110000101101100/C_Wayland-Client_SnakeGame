@@ -316,9 +316,11 @@ void render(const struct app_state *app) {
     overlay_message_ultimate(activate_pixels, app->score_msg.msg_buf, app->score_msg.pix_wid, app->score_msg.pix_hig, SCORE_MSG_X, MIDDLE_SCR_ARE);
     overlay_message_ultimate(activate_pixels, app->high_score_msg.msg_buf, app->high_score_msg.pix_wid, app->high_score_msg.pix_hig, HIG_SCR_MSG_X, MIDDLE_SCR_ARE);
 
-    overlay_message_ultimate(activate_pixels, app->mode_msg.msg_buf, app->mode_msg.pix_wid, app->mode_msg.pix_hig, MODE_MSG_X, MODE_MSG_Y);
-    uint8_t *mode_text = (app->game_mode == CLASSIC) ? CLASSIC_TEXT : TOROIDAL_TEXT;
-    draw_raw_text(mode_text, activate_pixels, MODE_TYPE_X, MODE_MSG_Y, 1);
+    if (!app->game_started) {
+        overlay_message_ultimate(activate_pixels, app->mode_msg.msg_buf, app->mode_msg.pix_wid, app->mode_msg.pix_hig, MODE_MSG_X, MODE_MSG_Y);
+        uint8_t *mode_text = (app->game_mode == CLASSIC) ? CLASSIC_TEXT : TOROIDAL_TEXT;
+        draw_raw_text(mode_text, activate_pixels, MODE_TYPE_X, MODE_MSG_Y, 1);
+    }
 }
 
 static const uint32_t WORM_UP[ICON_SIZE][ICON_SIZE] = {
