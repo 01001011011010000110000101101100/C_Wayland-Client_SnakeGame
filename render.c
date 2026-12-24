@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include "game_types.h"
 
-#define COLOR_BG    	0xFF1E1E2E
+#define COLOR_BG    	0xFF2B3D4F
 #define CR_SNAKE_HEAD 	0xFF27AE60
 #define CR_SNAKE_BODY 	0xFF66BB6A
 
@@ -92,28 +92,34 @@ void draw_message(message *message, const int displacement_x, const int displace
 
     unsigned scaled_char_width = FONT_BASE_SIZE * scale;
     unsigned scaled_char_height = FONT_BASE_SIZE * scale;
+
     message->pix_wid = message->length * scaled_char_width;
     message->pix_hig = scaled_char_height;
 
-    unsigned start_x = ((WIDTH - message->pix_wid) / 2) + displacement_x;
-    unsigned start_y = ((HEIGHT - message->pix_hig) / 2) + displacement_y;
+    long start_x = (((long)WIDTH - (long)message->pix_wid) / 2) + (long)displacement_x;
+    long start_y = (((long)HEIGHT - (long)message->pix_hig) / 2) + (long)displacement_y;
 
-    for (unsigned letter = 0; letter < message->length; letter++) {
+    if (start_x >= (long)WIDTH || start_y >= (long)HEIGHT ||
+        start_x + (long)message->pix_wid <= 0L || start_y + (long)message->pix_hig <= 0L) {
+        return;
+    }
+
+    for (uint32_t letter = 0; letter < message->length; letter++) {
         uint8_t c = message->string[letter];
-        unsigned char_offset_x = start_x + (letter * scaled_char_width);
+        long char_offset_x = start_x + ((long)letter * (long)scaled_char_width);
 
-        for (unsigned byte_index = 0; byte_index < FONT_BASE_SIZE; byte_index++) {
+        for (uint32_t byte_index = 0; byte_index < FONT_BASE_SIZE; byte_index++) {
             uint8_t byte_value = FONT[c][byte_index];
 
-            for (int bit_index = 0; bit_index < 8; bit_index++) {
+            for (uint32_t bit_index = 0; bit_index < 8U; bit_index++) {
                 if (byte_value & (1 << (7 - bit_index))) {
-                    for (unsigned sy = 0; sy < scale; sy++) {
-                        for (unsigned sx = 0; sx < scale; sx++) {
+                    for (uint32_t sy = 0; sy < scale; sy++) {
+                        for (uint32_t sx = 0; sx < scale; sx++) {
 
-                            uint32_t px = char_offset_x + (scale * bit_index) + sx;
-                            uint32_t py = start_y + (byte_index * scale) + sy;
+                            long px = char_offset_x + ((long)scale * (long)bit_index) + (long)sx;
+                            long py = start_y + ((long)scale * (long)byte_index) + (long)sy;
 
-                            if (px < WIDTH && py < HEIGHT)
+                            if (px < WIDTH && px >= 0L && py < HEIGHT && py >= 0L)
                                 message->msg_buf[py * WIDTH + px] = 0xFFFFFFFF;
                         }
                     }
@@ -131,7 +137,7 @@ message create_message(uint32_t *msg_buf, unsigned char *msg_content) {
     return msg;
 }
 
-void draw_score(const unsigned int score, uint32_t *pixel_buf, const signed int displacement_x, const signed int displacement_y, const unsigned int scale) {
+void draw_score(const unsigned int score, uint32_t *pixel_buf, const int displacement_x, const int displacement_y, const uint32_t scale) {
             /*Less than*/                                                           /*More than*/
     if (displacement_x < -(WIDTH / 2) || displacement_y < -(HEIGHT / 2) || displacement_x > (WIDTH / 2) || displacement_y > (HEIGHT / 2)) 
     {
@@ -146,24 +152,28 @@ void draw_score(const unsigned int score, uint32_t *pixel_buf, const signed int 
     msg.length = strlen(score_str);
     msg.pix_wid = msg.length * CHAR_WIDTH;
     
-    unsigned int start_x = ((WIDTH - msg.pix_wid) / 2) + displacement_x;
-    unsigned int start_y = (HEIGHT - CHAR_HEIGHT) / 2 + displacement_y;
+    long start_x = ((long)WIDTH - (long)msg.pix_wid) / 2L + (long)displacement_x;
+    long start_y = ((long)HEIGHT - (long)CHAR_HEIGHT) / 2L + (long)displacement_y;
 
-    for (unsigned int letter_index = 0; letter_index < msg.length; letter_index++) {
-        unsigned char c = msg.string[letter_index];
-        unsigned int x_offset = start_x + (CHAR_WIDTH * letter_index);
+    if (start_x >= (long)WIDTH || start_y >= (long)HEIGHT ||
+        start_x + (long)msg.pix_wid <= 0L || start_y + (long)msg.pix_hig <= 0L) {
+        return;
+    }
 
-        for (unsigned int byte_index = 0; byte_index < FONT_BASE_SIZE; byte_index++) {
+    for (uint32_t letter_index = 0; letter_index < msg.length; letter_index++) {
+        uint8_t c = msg.string[letter_index];
+        long x_offset = start_x + ((long)CHAR_WIDTH * (long)letter_index);
+
+        for (uint32_t byte_index = 0; byte_index < FONT_BASE_SIZE; byte_index++) {
             uint8_t byte_value = FONT[c][byte_index];
-            for (unsigned int bit = 0; bit < 8; bit++) {
+            for (uint32_t bit = 0; bit < 8; bit++) {
                 if (byte_value & (1 << (7 - bit))) {
-                    for (unsigned int sy = 0; sy < scale; sy++) {
-                        for (unsigned int sx = 0; sx < scale; sx++) {
+                    for (uint32_t sy = 0; sy < scale; sy++) {
+                        for (uint32_t sx = 0; sx < scale; sx++) {
 
-                            unsigned int px = x_offset + (scale * bit) + sx;
-                            unsigned int py = start_y + (scale * byte_index) + sy;
-                            if (px < WIDTH && py < HEIGHT) {
-                                memset(&pixel_buf[py * WIDTH + px], 0, sizeof(uint32_t));
+                            long px = x_offset + ((long)scale * (long)bit) + (long)sx;
+                            long py = start_y + ((long)scale * (long)byte_index) + (long)sy;
+                            if (px < WIDTH && px >= 0L && py < HEIGHT && py >= 0L) {
                                 pixel_buf[py * WIDTH + px] = 0xFFFFFFFF;
                             }
                         }
@@ -174,6 +184,7 @@ void draw_score(const unsigned int score, uint32_t *pixel_buf, const signed int 
     }
 }
 
+/* This function does not check from the boundries. As a result, if the passed value is not currect: Segfault might happen */
 void overlay_message_ultimate(uint32_t *dest, const uint32_t *src, const unsigned text_w, const unsigned text_h, const int displacement_x, const int displacement_y) {
         /*Less than*/                                                           /*More than*/
     if (displacement_x < -(WIDTH / 2) || displacement_y < -(HEIGHT / 2) || displacement_x > (WIDTH / 2) || displacement_y > (HEIGHT / 2)) 
@@ -182,17 +193,66 @@ void overlay_message_ultimate(uint32_t *dest, const uint32_t *src, const unsigne
         return;
     }
 
-    unsigned start_x = ((WIDTH - text_w) / 2) + displacement_x;
-    unsigned start_y = ((HEIGHT - text_h) / 2) + displacement_y;
+    long start_x = (((long)WIDTH - (long)text_w)) / 2L + (long)displacement_x;
+    long start_y = (((long)HEIGHT - (long)text_h)) / 2L + (long)displacement_y;
 
-    for (unsigned y = 0; y < text_h; y++) {
-        unsigned offset = (start_y + y) * WIDTH + start_x; // for both dest and src
-        for (unsigned x = 0; x < text_w; x++) {
+    if (start_x >= (long)WIDTH || start_y >= (long)HEIGHT ||
+        start_x + (long)text_w <= 0L || start_y + (long)text_h <= 0L) {
+        return;
+    }
+
+    for (long y = 0; y < text_h; y++) {
+        long offset = (start_y + y) * (long)WIDTH + start_x; // for both dest and src
+        for (long x = 0; x < text_w; x++) {
             uint32_t p_src = src[offset + x];
             uint32_t p_dst = dest[offset + x];
 
-            uint32_t mask = (p_src!=0) ? 0xFFFFFFFF : 0x00000000;
+            uint32_t mask = (p_src != 0x000000) ? 0xFFFFFFFF : 0x00000000;
             dest[offset + x] = (p_dst & ~mask) | (p_src & mask);
+        }
+    }
+}
+
+void draw_raw_text(const uint8_t *text, uint32_t *out, const int displacement_x, const int displacement_y, const uint32_t scale) {
+    if (displacement_x < -(WIDTH / 2) || displacement_y < -(HEIGHT / 2) || displacement_x > (WIDTH / 2) || displacement_y > (HEIGHT / 2)) 
+    {
+        fprintf(stderr ,"The Displacement is out of range: `displacement_x`=%d, `displacement_y`=%d. From: `overlay_message_ultimate` function", displacement_x, displacement_y);
+        return;
+    }
+
+    const size_t text_length = strlen((const char*)text);
+    uint32_t scaled_char = FONT_BASE_SIZE * scale;
+    uint32_t text_pix_wid = text_length * scaled_char;
+    // text_pix_hieght = scaled_char
+
+    long start_x = (((long)WIDTH - (long)text_pix_wid)) / 2L + (long)displacement_x;
+    long start_y = (((long)HEIGHT - (long)scaled_char)) / 2L + (long)displacement_y;
+
+    if (start_x >= (long)WIDTH || start_y >= (long)HEIGHT ||
+        start_x + (long)text_pix_wid <= 0L || start_y + (long)scaled_char <= 0L) {
+        return;
+    }
+
+    for (uint32_t letter = 0; letter < text_length; letter++) {
+        uint8_t c = text[letter];
+        long char_offset_x = start_x + ((long)letter * (long)scaled_char);
+
+        for (uint32_t byte_index = 0; byte_index < FONT_BASE_SIZE; byte_index++) {
+            uint8_t byte_value = FONT[c][byte_index];
+
+            for (int bit_index = 0; bit_index < 8; bit_index++) {
+                if (byte_value & (1 << (7 - bit_index))) {
+                    for (uint32_t sy = 0; sy < scale; sy++) {
+                        for (uint32_t sx = 0; sx < scale; sx++) {
+                            long px = char_offset_x + ((long)scale * (long)bit_index) + (long)sx;
+                            long py = start_y + ((long)scale * (long)byte_index) + (long)sy;
+
+                            if (px < WIDTH && px >= 0L && py < HEIGHT && py >= 0L)
+                                out[py * WIDTH + px] = 0xFFFFFFFFu;
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -200,7 +260,7 @@ void overlay_message_ultimate(uint32_t *dest, const uint32_t *src, const unsigne
 void render(const struct app_state *app) {
 
 	uint32_t *activate_pixels = app->buffers[app->current_buffer_idx].pixels;
-    draw_rect(activate_pixels, 0, 0, WIDTH, HEIGHT, COLOR_BG); // Draw the Back ground
+    draw_rect(activate_pixels, 0, SCORE_AREA_H, WIDTH, HEIGHT, COLOR_BG); // Draw the Back ground
     draw_rect(activate_pixels, 0, 0, WIDTH, SCORE_AREA_H, K); // Clear Score bar
 
     if (app->snake_shape == WORM_SHAPE) {
@@ -255,6 +315,10 @@ void render(const struct app_state *app) {
     draw_score(app->high_score, activate_pixels, HIG_SCR_INT_X, MIDDLE_SCR_ARE, TEXT_SCALE); // Draw High score
     overlay_message_ultimate(activate_pixels, app->score_msg.msg_buf, app->score_msg.pix_wid, app->score_msg.pix_hig, SCORE_MSG_X, MIDDLE_SCR_ARE);
     overlay_message_ultimate(activate_pixels, app->high_score_msg.msg_buf, app->high_score_msg.pix_wid, app->high_score_msg.pix_hig, HIG_SCR_MSG_X, MIDDLE_SCR_ARE);
+
+    overlay_message_ultimate(activate_pixels, app->mode_msg.msg_buf, app->mode_msg.pix_wid, app->mode_msg.pix_hig, MODE_MSG_X, MODE_MSG_Y);
+    uint8_t *mode_text = (app->game_mode == CLASSIC) ? CLASSIC_TEXT : TOROIDAL_TEXT;
+    draw_raw_text(mode_text, activate_pixels, MODE_TYPE_X, MODE_MSG_Y, 1);
 }
 
 static const uint32_t WORM_UP[ICON_SIZE][ICON_SIZE] = {
@@ -559,76 +623,76 @@ static const uint32_t MOUSE_SPRITE[ICON_SIZE][ICON_SIZE] = {
 
 
 static const uint8_t FONT[128][FONT_BASE_SIZE] = {
-// --- (Uppercase A-Z) ---
+    // --- Uppercase A-Z ---
     ['A'] = {0x18, 0x3c, 0x66, 0x66, 0x7e, 0x66, 0x66, 0x00},
     ['B'] = {0x7c, 0x66, 0x66, 0x7c, 0x66, 0x66, 0x7c, 0x00},
     ['C'] = {0x3c, 0x66, 0x60, 0x60, 0x60, 0x66, 0x3c, 0x00},
     ['D'] = {0x78, 0x6c, 0x66, 0x66, 0x66, 0x6c, 0x78, 0x00},
-    ['E'] = {0x7e, 0x60, 0x60, 0x78, 0x60, 0x60, 0x7e, 0x00},
-    ['F'] = {0x7e, 0x60, 0x60, 0x78, 0x60, 0x60, 0x60, 0x00},
-    ['G'] = {0x3c, 0x66, 0x60, 0x6e, 0x66, 0x66, 0x3e, 0x00},
+    ['E'] = {0x7e, 0x60, 0x60, 0x7c, 0x60, 0x60, 0x7e, 0x00},
+    ['F'] = {0x7e, 0x60, 0x60, 0x7c, 0x60, 0x60, 0x60, 0x00},
+    ['G'] = {0x3c, 0x66, 0x60, 0x6e, 0x66, 0x66, 0x3c, 0x00},
     ['H'] = {0x66, 0x66, 0x66, 0x7e, 0x66, 0x66, 0x66, 0x00},
     ['I'] = {0x3c, 0x18, 0x18, 0x18, 0x18, 0x18, 0x3c, 0x00},
-    ['J'] = {0x1e, 0x0c, 0x0c, 0x0c, 0x0c, 0x6c, 0x38, 0x00},
+    ['J'] = {0x1e, 0x06, 0x06, 0x06, 0x66, 0x66, 0x3c, 0x00},
     ['K'] = {0x66, 0x6c, 0x78, 0x70, 0x78, 0x6c, 0x66, 0x00},
     ['L'] = {0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x7e, 0x00},
     ['M'] = {0xc6, 0xee, 0xfe, 0xd6, 0xc6, 0xc6, 0xc6, 0x00},
-    ['N'] = {0x66, 0x76, 0x7e, 0x7e, 0x6e, 0x66, 0x66, 0x00},
+    ['N'] = {0x66, 0x76, 0x76, 0x7e, 0x6e, 0x6e, 0x66, 0x00},
     ['O'] = {0x3c, 0x66, 0x66, 0x66, 0x66, 0x66, 0x3c, 0x00},
     ['P'] = {0x7c, 0x66, 0x66, 0x7c, 0x60, 0x60, 0x60, 0x00},
-    ['Q'] = {0x3c, 0x66, 0x66, 0x66, 0x66, 0x3c, 0x0f, 0x00},
-    ['R'] = {0x7c, 0x66, 0x66, 0x7c, 0x6c, 0x66, 0x66, 0x00},
+    ['Q'] = {0x3c, 0x66, 0x66, 0x66, 0x6e, 0x6c, 0x36, 0x00},
+    ['R'] = {0x7c, 0x66, 0x66, 0x7c, 0x78, 0x6c, 0x66, 0x00},
     ['S'] = {0x3c, 0x66, 0x60, 0x3c, 0x06, 0x66, 0x3c, 0x00},
     ['T'] = {0x7e, 0x18, 0x18, 0x18, 0x18, 0x18, 0x18, 0x00},
     ['U'] = {0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x3c, 0x00},
     ['V'] = {0x66, 0x66, 0x66, 0x66, 0x66, 0x3c, 0x18, 0x00},
-    ['W'] = {0x81, 0x81, 0x81, 0x81, 0x99, 0x99, 0x66, 0x00},
+    ['W'] = {0xc6, 0xc6, 0xc6, 0xd6, 0xfe, 0xee, 0xc6, 0x00},
     ['X'] = {0x66, 0x66, 0x3c, 0x18, 0x3c, 0x66, 0x66, 0x00},
     ['Y'] = {0x66, 0x66, 0x66, 0x3c, 0x18, 0x18, 0x18, 0x00},
     ['Z'] = {0x7e, 0x06, 0x0c, 0x18, 0x30, 0x60, 0x7e, 0x00},
 
-    // --- (Lowercase a-z) ---
-    ['a'] = {0x00, 0x00, 0x78, 0x0c, 0x7c, 0xcc, 0x76, 0x00},
+    // --- Lowercase a-z ---
+    ['a'] = {0x00, 0x00, 0x3c, 0x06, 0x3e, 0x66, 0x3e, 0x00},
     ['b'] = {0x60, 0x60, 0x7c, 0x66, 0x66, 0x66, 0x7c, 0x00},
     ['c'] = {0x00, 0x00, 0x3c, 0x66, 0x60, 0x66, 0x3c, 0x00},
-    ['d'] = {0x0c, 0x0c, 0x0c, 0x3c, 0x6c, 0x6c, 0x3e, 0x00},
+    ['d'] = {0x06, 0x06, 0x3e, 0x66, 0x66, 0x66, 0x3e, 0x00},
     ['e'] = {0x00, 0x00, 0x3c, 0x66, 0x7e, 0x60, 0x3c, 0x00},
-    ['f'] = {0x1c, 0x30, 0x30, 0x7c, 0x30, 0x30, 0x30, 0x00},
+    ['f'] = {0x1c, 0x30, 0x7c, 0x30, 0x30, 0x30, 0x30, 0x00},
     ['g'] = {0x00, 0x00, 0x3e, 0x66, 0x66, 0x3e, 0x06, 0x3c},
     ['h'] = {0x60, 0x60, 0x7c, 0x66, 0x66, 0x66, 0x66, 0x00},
     ['i'] = {0x18, 0x00, 0x38, 0x18, 0x18, 0x18, 0x3c, 0x00},
-    ['j'] = {0x0c, 0x00, 0x1c, 0x0c, 0x0c, 0x0c, 0x0c, 0x38},
+    ['j'] = {0x06, 0x00, 0x0e, 0x06, 0x06, 0x06, 0x66, 0x3c},
     ['k'] = {0x60, 0x60, 0x66, 0x6c, 0x78, 0x6c, 0x66, 0x00},
-    ['l'] = {0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x1c, 0x00},
-    ['m'] = {0x00, 0x00, 0xfe, 0x92, 0x92, 0x92, 0x92, 0x00},
-    ['n'] = {0x00, 0x00, 0xdc, 0x66, 0x66, 0x66, 0x66, 0x00},
+    ['l'] = {0x38, 0x18, 0x18, 0x18, 0x18, 0x18, 0x3c, 0x00},
+    ['m'] = {0x00, 0x00, 0xcc, 0xfe, 0xd6, 0xd6, 0xd6, 0x00},
+    ['n'] = {0x00, 0x00, 0x7c, 0x66, 0x66, 0x66, 0x66, 0x00},
     ['o'] = {0x00, 0x00, 0x3c, 0x66, 0x66, 0x66, 0x3c, 0x00},
     ['p'] = {0x00, 0x00, 0x7c, 0x66, 0x66, 0x7c, 0x60, 0x60},
     ['q'] = {0x00, 0x00, 0x3e, 0x66, 0x66, 0x3e, 0x06, 0x06},
-    ['r'] = {0x00, 0x00, 0x5c, 0x66, 0x60, 0x60, 0x60, 0x00},
+    ['r'] = {0x00, 0x00, 0x6c, 0x76, 0x60, 0x60, 0x60, 0x00},
     ['s'] = {0x00, 0x00, 0x3e, 0x60, 0x3c, 0x06, 0x7c, 0x00},
     ['t'] = {0x30, 0x30, 0x7c, 0x30, 0x30, 0x30, 0x1c, 0x00},
     ['u'] = {0x00, 0x00, 0x66, 0x66, 0x66, 0x66, 0x3e, 0x00},
     ['v'] = {0x00, 0x00, 0x66, 0x66, 0x66, 0x3c, 0x18, 0x00},
-    ['w'] = {0x00, 0x00, 0x66, 0x66, 0x66, 0x7e, 0x3c, 0x00},
+    ['w'] = {0x00, 0x00, 0xc6, 0xd6, 0xd6, 0xfe, 0x6c, 0x00},
     ['x'] = {0x00, 0x00, 0x66, 0x3c, 0x18, 0x3c, 0x66, 0x00},
-    ['y'] = {0x00, 0x00, 0xcc, 0xcc, 0x7c, 0x0c, 0xf8, 0x00},
+    ['y'] = {0x00, 0x00, 0x66, 0x66, 0x66, 0x3e, 0x06, 0x3c},
     ['z'] = {0x00, 0x00, 0x7e, 0x0c, 0x18, 0x30, 0x7e, 0x00},
 
     // --- Numbers ---
-    ['0'] = {0x3c, 0x66, 0x6e, 0x76, 0x66, 0x66, 0x3c, 0x00},
+    ['0'] = {0x3c, 0x66, 0x6e, 0x7e, 0x76, 0x66, 0x3c, 0x00},
     ['1'] = {0x18, 0x38, 0x18, 0x18, 0x18, 0x18, 0x7e, 0x00},
-    ['2'] = {0x3c, 0x66, 0x06, 0x0c, 0x30, 0x60, 0x7e, 0x00},
+    ['2'] = {0x3c, 0x66, 0x06, 0x0c, 0x18, 0x30, 0x7e, 0x00},
     ['3'] = {0x3c, 0x66, 0x06, 0x1c, 0x06, 0x66, 0x3c, 0x00},
     ['4'] = {0x0c, 0x1c, 0x3c, 0x6c, 0x7e, 0x0c, 0x0c, 0x00},
     ['5'] = {0x7e, 0x60, 0x7c, 0x06, 0x06, 0x66, 0x3c, 0x00},
-    ['6'] = {0x3c, 0x60, 0x7c, 0x66, 0x66, 0x66, 0x3c, 0x00},
+    ['6'] = {0x1c, 0x30, 0x60, 0x7c, 0x66, 0x66, 0x3c, 0x00},
     ['7'] = {0x7e, 0x06, 0x0c, 0x18, 0x18, 0x18, 0x18, 0x00},
     ['8'] = {0x3c, 0x66, 0x66, 0x3c, 0x66, 0x66, 0x3c, 0x00},
-    ['9'] = {0x3c, 0x66, 0x66, 0x66, 0x3e, 0x06, 0x3c, 0x00},
+    ['9'] = {0x3c, 0x66, 0x66, 0x3e, 0x06, 0x0c, 0x38, 0x00},
 
-    // --- (Punctuation) ---
-    ['.'] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x30, 0x30, 0x00},
+    // --- Punctuation ---
+    ['.'] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x18, 0x18, 0x00},
     [' '] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
     [':'] = {0x00, 0x00, 0x18, 0x18, 0x00, 0x18, 0x18, 0x00}
 };

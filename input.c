@@ -63,14 +63,16 @@ static void kbd_key(void *data, struct wl_keyboard *kb, uint32_t serial, uint32_
 		else if ((key == KEY_RIGHT || key == KEY_D) && app->last_dir != DIR_LEFT) input_queue_handler(app, DIR_RIGHT);
 		// Exit
 		if (key == KEY_ESC) app->running = false;
+
 		else if (key == KEY_P && app->game_started) {
 			app->game_started = false;
 			app->game_pause = true;
 			app->refresh = true;
 		}
-		else if (key == KEY_M) {
+		else if (key == KEY_M && !app->game_started) {
 			if (app->game_mode == CLASSIC) app->game_mode = TOROIDAL;				
 			else app->game_mode = CLASSIC;
+			app->refresh = true;
 		}
 	}
 }

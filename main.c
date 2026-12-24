@@ -21,6 +21,7 @@ void init_messages(struct app_state *app, uint32_t *msgs_buf) {
     app->score_msg = create_message(msgs_buf + ((BUFFER_SIZE * 2) / sizeof(uint32_t)), SCORE_TEXT);//-----------|
     app->high_score_msg = create_message(msgs_buf + ((BUFFER_SIZE * 2) / sizeof(uint32_t)), HTH_SCORE_TEXT);//--|--> Use the same buffer
     app->pause_msg = create_message(msgs_buf + ((BUFFER_SIZE * 2) / sizeof(uint32_t)), PAUSE_TEXT);//-----------|
+    app->mode_msg = create_message(msgs_buf + ((BUFFER_SIZE * 2) / sizeof(uint32_t)), MODE_TEXT);
 
     memset(msgs_buf, 0, BUFFER_SIZE * 3);
     draw_message(&app->start_msg, 0, 0, TEXT_SCALE);
@@ -28,6 +29,7 @@ void init_messages(struct app_state *app, uint32_t *msgs_buf) {
     draw_message(&app->score_msg, SCORE_MSG_X, MIDDLE_SCR_ARE, TEXT_SCALE);
     draw_message(&app->high_score_msg, HIG_SCR_MSG_X, MIDDLE_SCR_ARE, TEXT_SCALE);
     draw_message(&app->pause_msg, 0, 0, TEXT_SCALE);
+    draw_message(&app->mode_msg, MODE_MSG_X, MODE_MSG_Y, 1);
 }
 
 int main(void)

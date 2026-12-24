@@ -8,19 +8,29 @@
 // Application Title
 #define TITLE 			"Snake Game"
 /* Messages */
-// The Message that appears when the program is launched
 #define START_MESSAGE	"Start Moving.."
-// The message that appears when the player loses
 #define END_MESSAGE		"Game Over"
 #define SCORE_TEXT		"Score: "
 #define HTH_SCORE_TEXT	"High Score: "
 #define PAUSE_TEXT  	"Pause"
+#define MODE_TEXT 		"Mode: "
+#define CLASSIC_TEXT 	"Classic"
+#define TOROIDAL_TEXT 	"No Walls"
 
-#define SCORE_MSG_X		(-(WIDTH / 2) + CELL_SIZE * 3)
-#define HIG_SCR_MSG_X	(HIG_SCR_INT_X - (5 * CELL_SIZE))
-#define SCORE_INT_X		(SCORE_MSG_X + CELL_SIZE * 3)
-#define HIG_SCR_INT_X	((WIDTH / 2) -  CELL_SIZE * 2)
+// Displacements:
 
+#define SCORE_MSG_X		(-(WIDTH / 2) + (CELL_SIZE * 3))
+#define SCORE_INT_X		(SCORE_MSG_X + (CELL_SIZE * 3))
+
+#define HIG_SCR_MSG_X	(HIG_SCR_INT_X - (CELL_SIZE * 5))
+#define HIG_SCR_INT_X	((WIDTH / 2) -  (CELL_SIZE * 2))
+
+#define MODE_MSG_X		(-(WIDTH / 2) + (CELL_SIZE * 2))
+#define MODE_MSG_Y		(-(HEIGHT / 2) + (CELL_SIZE * 3))
+
+#define MODE_TYPE_X 	(MODE_MSG_X + (CELL_SIZE * 2))
+
+// Font & Text
 #define FONT_BASE_SIZE  8
 #define TEXT_SCALE      2
 #define CHAR_WIDTH      (FONT_BASE_SIZE * TEXT_SCALE)
@@ -112,6 +122,7 @@ struct app_state {
 	message score_msg;
 	message high_score_msg;
 	message pause_msg;
+	message mode_msg;
 
     unsigned int current_buffer_idx; // 0 or 1
 	uint32_t *shm_data;
