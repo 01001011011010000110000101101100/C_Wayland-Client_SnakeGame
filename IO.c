@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -31,8 +32,8 @@ static int creat_directories(const char *absolute_path) {
  * @param relative_path const character pointer to the relative file in `HOME` directory.
  * @return `high_score` - an int32_t contain the value of first 4 byte int the file or `0`.      
  */
-int load_high_score(const char *relative_path) {
-	int32_t high_score = 0;
+uint8_t load_high_score(const char *relative_path) {
+	uint8_t high_score = 0;
 
 	const char *home_dir = getenv("HOME");
 	if (!home_dir) {
@@ -46,7 +47,7 @@ int load_high_score(const char *relative_path) {
 	FILE *file = fopen(absolute_path, "a+b");
 	if (file) {
 		rewind(file);
-		fread(&high_score, sizeof(int32_t), 1, file);
+		fread(&high_score, sizeof(uint8_t), 1, file);
 		fclose(file);
 	}
 	return high_score;

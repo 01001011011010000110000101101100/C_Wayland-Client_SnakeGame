@@ -40,7 +40,7 @@ static const uint32_t MOUSE_SPRITE[ICON_SIZE][ICON_SIZE];
 
 static const uint8_t FONT[128][8];
 
-static void draw_rect(uint32_t *pixels ,unsigned int x, unsigned int y, unsigned int width, unsigned int hight, uint32_t color)
+static void draw_rect(uint32_t *pixels ,uint32_t x, uint32_t y, uint32_t width, uint32_t hight, uint32_t color)
 {
 	for (unsigned int j = y; j < (y + hight); j++) {
 		for (unsigned int i = x; i < (x + width); i++) {
@@ -50,7 +50,7 @@ static void draw_rect(uint32_t *pixels ,unsigned int x, unsigned int y, unsigned
 	}
 }
 
-static void draw_circle(uint32_t *pixels,  int center_x,  int center_y,  int radius, uint32_t color)
+static void draw_circle(uint32_t *pixels,  int32_t center_x,  int32_t center_y,  int32_t radius, uint32_t color)
 {
     unsigned int r2 = radius * radius;
     for (signed int j = -radius; j <= radius; j++) {
@@ -66,7 +66,7 @@ static void draw_circle(uint32_t *pixels,  int center_x,  int center_y,  int rad
     }
 }
 
-static void draw_sprite(uint32_t *pixels, unsigned int x, unsigned int y, unsigned int sprite_w, unsigned int sprite_h, const uint32_t *sprite)
+static void draw_sprite(uint32_t *pixels, uint32_t x, uint32_t y, uint32_t sprite_w, uint32_t sprite_h, const uint32_t *sprite)
 {
 	for (unsigned int j = 0; j < sprite_h; j++) {
 		for (unsigned int i = 0; i < sprite_w; i++) {
@@ -82,7 +82,7 @@ static void draw_sprite(uint32_t *pixels, unsigned int x, unsigned int y, unsign
 	}
 }
 
-void draw_message(message *message, const int displacement_x, const int displacement_y, const unsigned scale) {
+void draw_message(message *message, const int32_t displacement_x, const int32_t displacement_y, const uint32_t scale) {
         /*Less than*/                                                           /*More than*/
     if (displacement_x < -(WIDTH / 2) || displacement_y < -(HEIGHT / 2) || displacement_x > (WIDTH / 2) || displacement_y > (HEIGHT / 2)) 
     {
@@ -96,17 +96,17 @@ void draw_message(message *message, const int displacement_x, const int displace
     message->pix_wid = message->length * scaled_char_width;
     message->pix_hig = scaled_char_height;
 
-    long start_x = (((long)WIDTH - (long)message->pix_wid) / 2) + (long)displacement_x;
-    long start_y = (((long)HEIGHT - (long)message->pix_hig) / 2) + (long)displacement_y;
+    int64_t start_x = (((int64_t)WIDTH - (int64_t)message->pix_wid) / 2) + (int64_t)displacement_x;
+    int64_t start_y = (((int64_t)HEIGHT - (int64_t)message->pix_hig) / 2) + (int64_t)displacement_y;
 
-    if (start_x >= (long)WIDTH || start_y >= (long)HEIGHT ||
-        start_x + (long)message->pix_wid <= 0L || start_y + (long)message->pix_hig <= 0L) {
+    if (start_x >= (int64_t)WIDTH || start_y >= (int64_t)HEIGHT ||
+        start_x + (int64_t)message->pix_wid <= 0L || start_y + (int64_t)message->pix_hig <= 0L) {
         return;
     }
 
     for (uint32_t letter = 0; letter < message->length; letter++) {
         uint8_t c = message->string[letter];
-        long char_offset_x = start_x + ((long)letter * (long)scaled_char_width);
+        int64_t char_offset_x = start_x + ((int64_t)letter * (int64_t)scaled_char_width);
 
         for (uint32_t byte_index = 0; byte_index < FONT_BASE_SIZE; byte_index++) {
             uint8_t byte_value = FONT[c][byte_index];
@@ -116,8 +116,8 @@ void draw_message(message *message, const int displacement_x, const int displace
                     for (uint32_t sy = 0; sy < scale; sy++) {
                         for (uint32_t sx = 0; sx < scale; sx++) {
 
-                            long px = char_offset_x + ((long)scale * (long)bit_index) + (long)sx;
-                            long py = start_y + ((long)scale * (long)byte_index) + (long)sy;
+                            int64_t px = char_offset_x + ((int64_t)scale * (int64_t)bit_index) + (int64_t)sx;
+                            int64_t py = start_y + ((int64_t)scale * (int64_t)byte_index) + (int64_t)sy;
 
                             if (px < WIDTH && px >= 0L && py < HEIGHT && py >= 0L)
                                 message->msg_buf[py * WIDTH + px] = 0xFFFFFFFF;
@@ -129,7 +129,7 @@ void draw_message(message *message, const int displacement_x, const int displace
     }
 }
 
-message create_message(uint32_t *msg_buf, unsigned char *msg_content) {
+message create_message(uint32_t *msg_buf, uint8_t *msg_content) {
     message msg;
     msg.string = msg_content;
     msg.length = (unsigned int) strlen(msg.string);
@@ -137,7 +137,7 @@ message create_message(uint32_t *msg_buf, unsigned char *msg_content) {
     return msg;
 }
 
-void draw_score(const unsigned int score, uint32_t *pixel_buf, const int displacement_x, const int displacement_y, const uint32_t scale) {
+static void draw_score(const uint32_t score, uint32_t *pixel_buf, const int32_t displacement_x, const int32_t displacement_y, const uint32_t scale) {
             /*Less than*/                                                           /*More than*/
     if (displacement_x < -(WIDTH / 2) || displacement_y < -(HEIGHT / 2) || displacement_x > (WIDTH / 2) || displacement_y > (HEIGHT / 2)) 
     {
@@ -152,17 +152,17 @@ void draw_score(const unsigned int score, uint32_t *pixel_buf, const int displac
     msg.length = strlen(score_str);
     msg.pix_wid = msg.length * CHAR_WIDTH;
     
-    long start_x = ((long)WIDTH - (long)msg.pix_wid) / 2L + (long)displacement_x;
-    long start_y = ((long)HEIGHT - (long)CHAR_HEIGHT) / 2L + (long)displacement_y;
+    int64_t start_x = ((int64_t)WIDTH - (int64_t)msg.pix_wid) / 2L + (int64_t)displacement_x;
+    int64_t start_y = ((int64_t)HEIGHT - (int64_t)CHAR_HEIGHT) / 2L + (int64_t)displacement_y;
 
-    if (start_x >= (long)WIDTH || start_y >= (long)HEIGHT ||
-        start_x + (long)msg.pix_wid <= 0L || start_y + (long)msg.pix_hig <= 0L) {
+    if (start_x >= (int64_t)WIDTH || start_y >= (int64_t)HEIGHT ||
+        start_x + (int64_t)msg.pix_wid <= 0L || start_y + (int64_t)msg.pix_hig <= 0L) {
         return;
     }
 
     for (uint32_t letter_index = 0; letter_index < msg.length; letter_index++) {
         uint8_t c = msg.string[letter_index];
-        long x_offset = start_x + ((long)CHAR_WIDTH * (long)letter_index);
+        int64_t x_offset = start_x + ((int64_t)CHAR_WIDTH * (int64_t)letter_index);
 
         for (uint32_t byte_index = 0; byte_index < FONT_BASE_SIZE; byte_index++) {
             uint8_t byte_value = FONT[c][byte_index];
@@ -171,8 +171,8 @@ void draw_score(const unsigned int score, uint32_t *pixel_buf, const int displac
                     for (uint32_t sy = 0; sy < scale; sy++) {
                         for (uint32_t sx = 0; sx < scale; sx++) {
 
-                            long px = x_offset + ((long)scale * (long)bit) + (long)sx;
-                            long py = start_y + ((long)scale * (long)byte_index) + (long)sy;
+                            int64_t px = x_offset + ((int64_t)scale * (int64_t)bit) + (int64_t)sx;
+                            int64_t py = start_y + ((int64_t)scale * (int64_t)byte_index) + (int64_t)sy;
                             if (px < WIDTH && px >= 0L && py < HEIGHT && py >= 0L) {
                                 pixel_buf[py * WIDTH + px] = 0xFFFFFFFF;
                             }
@@ -185,7 +185,7 @@ void draw_score(const unsigned int score, uint32_t *pixel_buf, const int displac
 }
 
 /* This function does not check from the boundries. As a result, if the passed value is not currect: Segfault might happen */
-void overlay_message_ultimate(uint32_t *dest, const uint32_t *src, const unsigned text_w, const unsigned text_h, const int displacement_x, const int displacement_y) {
+void overlay_message_ultimate(uint32_t *dest, const uint32_t *src, const uint32_t text_w, const uint32_t text_h, const int32_t displacement_x, const int32_t displacement_y) {
         /*Less than*/                                                           /*More than*/
     if (displacement_x < -(WIDTH / 2) || displacement_y < -(HEIGHT / 2) || displacement_x > (WIDTH / 2) || displacement_y > (HEIGHT / 2)) 
     {
@@ -193,17 +193,17 @@ void overlay_message_ultimate(uint32_t *dest, const uint32_t *src, const unsigne
         return;
     }
 
-    long start_x = (((long)WIDTH - (long)text_w)) / 2L + (long)displacement_x;
-    long start_y = (((long)HEIGHT - (long)text_h)) / 2L + (long)displacement_y;
+    int64_t start_x = (((int64_t)WIDTH - (int64_t)text_w)) / 2L + (int64_t)displacement_x;
+    int64_t start_y = (((int64_t)HEIGHT - (int64_t)text_h)) / 2L + (int64_t)displacement_y;
 
-    if (start_x >= (long)WIDTH || start_y >= (long)HEIGHT ||
-        start_x + (long)text_w <= 0L || start_y + (long)text_h <= 0L) {
+    if (start_x >= (int64_t)WIDTH || start_y >= (int64_t)HEIGHT ||
+        start_x + (int64_t)text_w <= 0L || start_y + (int64_t)text_h <= 0L) {
         return;
     }
 
-    for (long y = 0; y < text_h; y++) {
-        long offset = (start_y + y) * (long)WIDTH + start_x; // for both dest and src
-        for (long x = 0; x < text_w; x++) {
+    for (int64_t y = 0; y < text_h; y++) {
+        int64_t offset = (start_y + y) * (int64_t)WIDTH + start_x; // for both dest and src
+        for (int64_t x = 0; x < text_w; x++) {
             uint32_t p_src = src[offset + x];
             uint32_t p_dst = dest[offset + x];
 
@@ -213,7 +213,7 @@ void overlay_message_ultimate(uint32_t *dest, const uint32_t *src, const unsigne
     }
 }
 
-void draw_raw_text(const uint8_t *text, uint32_t *out, const int displacement_x, const int displacement_y, const uint32_t scale) {
+static void draw_raw_text(const uint8_t *text, uint32_t *out, const int32_t displacement_x, const int32_t displacement_y, const uint32_t scale) {
     if (displacement_x < -(WIDTH / 2) || displacement_y < -(HEIGHT / 2) || displacement_x > (WIDTH / 2) || displacement_y > (HEIGHT / 2)) 
     {
         fprintf(stderr ,"The Displacement is out of range: `displacement_x`=%d, `displacement_y`=%d. From: `overlay_message_ultimate` function", displacement_x, displacement_y);
@@ -225,17 +225,17 @@ void draw_raw_text(const uint8_t *text, uint32_t *out, const int displacement_x,
     uint32_t text_pix_wid = text_length * scaled_char;
     // text_pix_hieght = scaled_char
 
-    long start_x = (((long)WIDTH - (long)text_pix_wid)) / 2L + (long)displacement_x;
-    long start_y = (((long)HEIGHT - (long)scaled_char)) / 2L + (long)displacement_y;
+    int64_t start_x = (((int64_t)WIDTH - (int64_t)text_pix_wid)) / 2L + (int64_t)displacement_x;
+    int64_t start_y = (((int64_t)HEIGHT - (int64_t)scaled_char)) / 2L + (int64_t)displacement_y;
 
-    if (start_x >= (long)WIDTH || start_y >= (long)HEIGHT ||
-        start_x + (long)text_pix_wid <= 0L || start_y + (long)scaled_char <= 0L) {
+    if (start_x >= (int64_t)WIDTH || start_y >= (int64_t)HEIGHT ||
+        start_x + (int64_t)text_pix_wid <= 0L || start_y + (int64_t)scaled_char <= 0L) {
         return;
     }
 
     for (uint32_t letter = 0; letter < text_length; letter++) {
         uint8_t c = text[letter];
-        long char_offset_x = start_x + ((long)letter * (long)scaled_char);
+        int64_t char_offset_x = start_x + ((int64_t)letter * (int64_t)scaled_char);
 
         for (uint32_t byte_index = 0; byte_index < FONT_BASE_SIZE; byte_index++) {
             uint8_t byte_value = FONT[c][byte_index];
@@ -244,8 +244,8 @@ void draw_raw_text(const uint8_t *text, uint32_t *out, const int displacement_x,
                 if (byte_value & (1 << (7 - bit_index))) {
                     for (uint32_t sy = 0; sy < scale; sy++) {
                         for (uint32_t sx = 0; sx < scale; sx++) {
-                            long px = char_offset_x + ((long)scale * (long)bit_index) + (long)sx;
-                            long py = start_y + ((long)scale * (long)byte_index) + (long)sy;
+                            int64_t px = char_offset_x + ((int64_t)scale * (int64_t)bit_index) + (int64_t)sx;
+                            int64_t py = start_y + ((int64_t)scale * (int64_t)byte_index) + (int64_t)sy;
 
                             if (px < WIDTH && px >= 0L && py < HEIGHT && py >= 0L)
                                 out[py * WIDTH + px] = 0xFFFFFFFFu;

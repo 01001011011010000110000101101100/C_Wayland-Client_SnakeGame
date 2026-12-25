@@ -52,8 +52,9 @@ int main(void)
     app.snake_shape = WORM_SHAPE;
     app.game_mode = CLASSIC;
     app.high_score = load_high_score(RELATIVE_PATH);
-    if (app.high_score < 0) {
-        status_code = -1; // Error in `load_high_score` see logs
+    if (app.high_score < (uint8_t)0) {
+        fprintf(stderr, "Error in `load_high_score` see logs");
+        status_code = -1;
         goto cleanup;
     }
 

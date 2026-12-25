@@ -56,7 +56,7 @@ void reset_snake(struct app_state *app)
 	spawn_food(app);
 	app->snake[0].x = GRID_SIZE / 2; app->snake[0].y = GRID_OFFSET_Y + (GRID_SIZE / 2);
 	app->snake_len = 1;
-	app->session_score = 0;
+	app->session_score = (uint8_t)0;
 	app->game_started = false;
 	app->tick_interval = 180;
 	if (app->timer_fd > 0) {
