@@ -32,8 +32,8 @@ static int creat_directories(const char *absolute_path) {
  * @param relative_path const character pointer to the relative file in `HOME` directory.
  * @return `high_score` - an int32_t contain the value of first 4 byte int the file or `0`.      
  */
-uint8_t load_high_score(const char *relative_path) {
-	uint8_t high_score = 0;
+short load_high_score(const char *relative_path) {
+	short high_score = 0;
 
 	const char *home_dir = getenv("HOME");
 	if (!home_dir) {
@@ -47,7 +47,7 @@ uint8_t load_high_score(const char *relative_path) {
 	FILE *file = fopen(absolute_path, "a+b");
 	if (file) {
 		rewind(file);
-		fread(&high_score, sizeof(uint8_t), 1, file);
+		fread(&high_score, sizeof(short), 1, file);
 		fclose(file);
 	}
 	return high_score;
@@ -63,7 +63,7 @@ uint8_t load_high_score(const char *relative_path) {
  * If the relative path does not start from `HOME` directory the file will not recognized.
  * @param relative_path const character pointer for the relative path starting from `HOME` directory.
  */
-int save_high_score(const char *relative_path, unsigned int new_high_score) {
+int save_high_score(const char *relative_path, short new_high_score) {
 	const char *home_dir = getenv("HOME");
 	if (!home_dir) {
 		fprintf(stderr, "The unknown error happened; as a result, did not get the HOME directory. Fucntion: `save_high_score`\n");
@@ -74,7 +74,7 @@ int save_high_score(const char *relative_path, unsigned int new_high_score) {
 
 	FILE *file = fopen(absolute_path, "wb");
 	if (file) {
-		fwrite(&new_high_score, sizeof(unsigned int), 1, file);
+		fwrite(&new_high_score, sizeof(short), 1, file);
 		fclose(file);
 	}
 	return 0;

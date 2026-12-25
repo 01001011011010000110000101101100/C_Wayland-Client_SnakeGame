@@ -311,8 +311,8 @@ void render(const struct app_state *app) {
         }
     }
     // Draw Score
-    draw_score(app->session_score, activate_pixels, SCORE_INT_X, MIDDLE_SCR_ARE, TEXT_SCALE); // Draw session score
-    draw_score(app->high_score, activate_pixels, HIG_SCR_INT_X, MIDDLE_SCR_ARE, TEXT_SCALE); // Draw High score
+    draw_score((uint32_t)app->session_score, activate_pixels, SCORE_INT_X, MIDDLE_SCR_ARE, TEXT_SCALE); // Draw session score
+    draw_score((uint32_t)app->high_score, activate_pixels, HIG_SCR_INT_X, MIDDLE_SCR_ARE, TEXT_SCALE); // Draw High score
     overlay_message_ultimate(activate_pixels, app->score_msg.msg_buf, app->score_msg.pix_wid, app->score_msg.pix_hig, SCORE_MSG_X, MIDDLE_SCR_ARE);
     overlay_message_ultimate(activate_pixels, app->high_score_msg.msg_buf, app->high_score_msg.pix_wid, app->high_score_msg.pix_hig, HIG_SCR_MSG_X, MIDDLE_SCR_ARE);
 

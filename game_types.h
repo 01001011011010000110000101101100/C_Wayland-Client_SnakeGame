@@ -151,8 +151,8 @@ struct app_state {
 	unsigned long tick_interval;
 	int timer_fd;
 	// Score
-	uint8_t high_score;
-	uint8_t session_score;
+	short high_score;
+	short session_score;
 };
 
 #endif

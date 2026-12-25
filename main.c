@@ -14,7 +14,7 @@
 #include "IO.h"
 #include "render.h"
 
-void init_messages(struct app_state *app, uint32_t *msgs_buf) {
+static inline void init_messages(struct app_state *app, uint32_t *msgs_buf) {
     
     app->start_msg = create_message(msgs_buf, START_MESSAGE);
     app->end_msg = create_message(msgs_buf + (BUFFER_SIZE / sizeof(uint32_t)), END_MESSAGE);
@@ -52,7 +52,7 @@ int main(void)
     app.snake_shape = WORM_SHAPE;
     app.game_mode = CLASSIC;
     app.high_score = load_high_score(RELATIVE_PATH);
-    if (app.high_score < (uint8_t)0) {
+    if (app.high_score < 0) {
         fprintf(stderr, "Error in `load_high_score` see logs");
         status_code = -1;
         goto cleanup;
